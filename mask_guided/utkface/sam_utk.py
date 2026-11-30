@@ -15,7 +15,7 @@ from segment_anything import sam_model_registry, SamAutomaticMaskGenerator
 import csv
 
 # Hardcoded variables
-root_dir = 'utk/UTKFace'
+root_dir = 'data/UTKFace'
 batch_size = 32
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 epochs = 50
@@ -23,7 +23,7 @@ seed = 25
 log_dir = 'outputs/utk_logs/utkface_erm_train_attention_25_opt_4.0'
 masks_base_dir = 'outputs/utkface_masks'
 train_mask_dir = os.path.join(masks_base_dir, 'train')
-ckpt_path = 'checkpoints/sam_vit_h_4b8939.pth'  # Use smaller ViT-B model
+ckpt_path = 'checkpoints/sam_vit_h_4b8939.pth'  # SAM ViT-H checkpoint
 
 def set_seed(seed=64):
     random.seed(seed)
@@ -50,7 +50,7 @@ class UTKFaceDataset(Dataset):
         self.n_classes = len(self.class_to_idx)
         
         image_count = 0
-        for filename in os.listdir(root_dir):
+        for filename in sorted(os.listdir(root_dir)):  # sorted: same order (and same masks/splits) on every machine
             if filename.lower().endswith(('.jpg', '.jpeg', '.png')):
                 match = re.match(r'(\d+)_(\d)_(\d)_.*\.jpg', filename, re.IGNORECASE)
                 if match:
@@ -423,7 +423,7 @@ def main():
         logging.error(f"Dataset loading failed: {e}")
         raise
     
-    if not os.path.exists(train_mask_dir):
+    if not (os.path.isdir(train_mask_dir) and any(n.endswith('.png') for n in os.listdir(train_mask_dir))):  # also regenerate if the folder exists but is empty
         precompute_masks(train_base, train_mask_dir, ckpt_path, root_dir)
     
     train_dataset = TransformedUTKFaceDataset(train_base, is_train=True, mask_dir=train_mask_dir)

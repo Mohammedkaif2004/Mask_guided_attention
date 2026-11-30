@@ -313,7 +313,7 @@ def main():
     
     # Define paths
     root_dir = 'data'
-    log_dir = 'outputs/water_logs/waterbirds_erm_train_attention_42_4'
+    log_dir = 'outputs/water_bird_logs/waterbirds_erm_train_attention_42_4'
     masks_base_dir = 'outputs/waterbirds_masks1'
     train_mask_dir = os.path.join(masks_base_dir, 'train')
     ckpt_path = 'checkpoints/sam_vit_h_4b8939.pth'  # Path to SAM checkpoint
@@ -330,7 +330,7 @@ def main():
     grouper = CombinatorialGrouper(dataset, ['y', 'background'])
     
     # Precompute masks for training set
-    if not os.path.exists(train_mask_dir):
+    if not (os.path.isdir(train_mask_dir) and any(n.endswith('.png') for n in os.listdir(train_mask_dir))):  # also regenerate if the folder exists but is empty
         print("Precomputing masks for training set using SAM...")
         base_subset = dataset.get_subset("train")
         precompute_masks(base_subset, train_mask_dir, ckpt_path, root_dir)

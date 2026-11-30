@@ -16,7 +16,7 @@ batch_size = 256
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 epochs = 100
 seed = 77
-log_dir = 'outputs/bar_logs/venilla_bar_77'
+log_dir = 'outputs/bar_logs/venilla_vit_bar_77'
 num_workers = 4
 
 def set_seed(seed):
@@ -44,7 +44,7 @@ class FlatBARImageFolder(Dataset):
         self.class_to_idx = {'climbing': 0, 'diving': 1, 'fishing': 2, 'racing': 3, 'throwing': 4, 'pole vaulting': 5}
         self.n_classes = len(self.class_to_idx)
 
-        for filename in os.listdir(root_dir):
+        for filename in sorted(os.listdir(root_dir)):  # sorted: same order (and same masks/splits) on every machine
             if filename.lower().endswith(('.png', '.jpg', '.jpeg')):
                 class_name = filename.split('_')[0].lower()
                 if class_name == 'pole':

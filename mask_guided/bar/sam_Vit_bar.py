@@ -19,7 +19,7 @@ batch_size = 256
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 epochs = 100
 seed = 42
-log_dir = 'outputs/bar_logs/erm_logs_with_train_attention_42_3'
+log_dir = 'outputs/bar_logs/erm_logs_with_train_attention_vit_42_3'
 masks_base_dir = 'outputs/bar_masks'
 train_mask_dir = os.path.join(masks_base_dir, 'train')
 vis_dir = os.path.join(masks_base_dir, 'train_visualizations')
@@ -51,7 +51,7 @@ class FlatBARImageFolder(Dataset):
         self.class_to_idx = {'climbing': 0, 'diving': 1, 'fishing': 2, 'racing': 3, 'throwing': 4, 'pole vaulting': 5}
         self.n_classes = len(self.class_to_idx)
 
-        for filename in os.listdir(root_dir):
+        for filename in sorted(os.listdir(root_dir)):  # sorted: same order (and same masks/splits) on every machine
             if filename.lower().endswith(('.png', '.jpg', '.jpeg')):
                 class_name = filename.split('_')[0].lower()
                 if class_name == 'pole':
@@ -377,7 +377,7 @@ def main():
     dataset = BARRawDataset(root_dir)
     grouper = CombinatorialGrouper(dataset, ['class_group'])
     
-    if not os.path.exists(train_mask_dir):
+    if not (os.path.isdir(train_mask_dir) and any(n.endswith('.png') for n in os.listdir(train_mask_dir))):  # also regenerate if the folder exists but is empty
         print("Precomputing masks for training set using SAM...")
         base_subset = dataset.get_subset("train")
         precompute_masks(base_subset, train_mask_dir, ckpt_path, root_dir)

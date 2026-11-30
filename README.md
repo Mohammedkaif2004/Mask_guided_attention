@@ -127,8 +127,7 @@ curl -L -o checkpoints/sam_vit_h_4b8939.pth \
 |---|---|---|
 | Waterbirds | `data/` (`root_dir = 'data'`) | Downloaded automatically by WILDS (`get_dataset("waterbirds", root_dir="data", download=True)`) into `data/waterbirds_v1.0/`. Mask generation reads images from `data/waterbirds_v1.0/<path from metadata>`. |
 | BAR | `data/BAR/train/` and `data/BAR/test/` (`root_dir = 'data/BAR'`) | Flat folders of images, with the class taken from the filename prefix before the first `_`: `climbing_*`, `diving_*`, `fishing_*`, `racing_*`, `throwing_*`, `pole_*` (pole vaulting). Dataset: Nam et al., 2020, <https://github.com/alinlab/BAR>. |
-| UTKFace (baseline) | `data/utkface/` (`root_dir` in `venilla_utk.py`) | Flat folder of `<age>_<gender>_<race>_<date>.jpg` files (e.g. <https://www.kaggle.com/datasets/jangedoo/utkface-new>, the link given in the code). |
-| UTKFace (mask-guided) | `utk/UTKFace/` (`root_dir` in `sam_utk.py`) | Same files. **The two UTK scripts use different paths.** Either symlink one to the other or edit `root_dir`. |
+| UTKFace | `data/UTKFace/` (`root_dir` in `venilla_utk.py` and `sam_utk.py`) | Flat folder of `<age>_<gender>_<race>_<date>.jpg` files (e.g. <https://www.kaggle.com/datasets/jangedoo/utkface-new>, the link given in the code). |
 
 UTKFace train/val/test splits (80/10/10) are made inside the dataset class by a seeded
 shuffle, so they depend on each script's `seed`.
@@ -142,7 +141,7 @@ edit the variables named below: there are no CLI flags.
 
 There is **no standalone mask-generation script**. Each mask-guided script (step 3)
 runs SAM over the training set the first time, **if its `train_mask_dir`
-(`<masks_base_dir>/train`) does not exist yet**, and then goes on to train. Mask
+(`<masks_base_dir>/train`) does not exist yet or contains no masks**, and then goes on to train. Mask
 directories used by the code:
 
 | Script | `masks_base_dir` | Shared with |
@@ -154,12 +153,13 @@ directories used by the code:
 | `mask_guided/utkface/sam_utk.py` | `outputs/utkface_masks` (also writes `train/mask_metadata.csv`) | – |
 
 Cautions:
-- If `<masks_base_dir>/train/` exists but is **empty or incomplete**, generation is
-  skipped and missing masks silently become all-zero masks, which means no guidance.
-  Delete the folder to regenerate.
-- Masks are indexed by position in the training subset (`<idx>.png`). For BAR and
-  UTKFace that order comes from `os.listdir` (plus a seeded shuffle for UTKFace), so
-  only reuse masks generated on the same filesystem/copy of the data.
+- An empty `<masks_base_dir>/train/` is regenerated automatically. A **partially**
+  filled one is not: missing masks become all-zero (no guidance), so delete the folder
+  if a mask run was interrupted.
+- Masks are indexed by position in the training subset (`<idx>.png`). File lists are
+  sorted before the (seeded) shuffle, so the order — and therefore which mask belongs
+  to which image — is the same on every machine. Masks generated before this fix
+  (unsorted `os.listdir`) may not line up; regenerate them.
 - `outputs/bar_masks/train/` already holds masks for the BAR training set (git-ignored).
   `outputs/waterbirds_masks2/` holds only `train_visualizations/` (its `train/` is empty),
   and no script points to it.
@@ -195,20 +195,17 @@ variables (`root_dir`, `batch_size`, `epochs`, `seed`, `log_dir`, `masks_base_di
 
 | Script | Backbone | Optimiser | Seed | Epochs | Batch | Selection | `log_dir` | Edit |
 |---|---|---|---|---|---|---|---|---|
-| `baselines/waterbirds/venilla_waterbird.py` | ResNet-50 (hub, IMAGENET1K_V1) | Adam 1e-4 | 42 | 100 | 128 | val WGA | `outputs/waterbirds_erm2_42` | main() |
-| `baselines/waterbirds/venilla_Vit_waterbird.py` | ViT-B/16 (`ViTForImageClassification`) | Adam 1e-4 | 42 | 100 | 128 | val WGA | `outputs/waterbirds_erm2_42` ⚠ same as above | main() |
+| `baselines/waterbirds/venilla_waterbird.py` | ResNet-50 (hub, IMAGENET1K_V1) | Adam 1e-4 | 42 | 100 | 128 | val WGA | `outputs/water_bird_logs/waterbirds_erm2_42` | main() |
+| `baselines/waterbirds/venilla_Vit_waterbird.py` | ViT-B/16 (`ViTForImageClassification`) | Adam 1e-4 | 42 | 100 | 128 | val WGA | `outputs/water_bird_logs/waterbirds_erm2_vit_42` | main() |
 | `baselines/bar/vennila_bar.py` | ResNet-50 (hub, IMAGENET1K_V1) | SGD 1e-3, momentum 0.9 | 77 | 100 | 256 | val avg | `outputs/bar_logs/venilla_bar_77` | top |
-| `baselines/bar/venilla_Vit_bar.py` | ViT-B/16 (`ViTForImageClassification`) | SGD 1e-3, momentum 0.9 | 77 | 100 | 256 | val avg | `outputs/bar_logs/venilla_bar_77` ⚠ same as above | top |
-| `baselines/utkface/venilla_utk.py` | ResNet-50 (hub, IMAGENET1K_V1) | Adam 1e-4 | 42 | 50 | 128 | val WGA (40 groups) | `outputs/utkface_erm_42` | top |
-| `mask_guided/waterbirds/Sam_waterbird.py` | ResNet-50 (IMAGENET1K_V2) | Adam 1e-4 | 77 | 100 | 64 | val WGA | `outputs/water_logs/waterbirds_erm_train_attention_77_3` | main() |
-| `mask_guided/waterbirds/waterbird_sam.py` | ResNet-50 (IMAGENET1K_V2) | Adam 1e-4 | 42 | 100 | 64 | val WGA | `outputs/water_logs/waterbirds_erm_train_attention_42_4` | main() |
-| `mask_guided/waterbirds/sam_vit_water.py` | ViT-B/16 (`ViTModel`) | Adam 1e-4 | 77 | 100 | 128 | val WGA | `outputs/waterbirds_erm_train_attention_77_3` | main() |
+| `baselines/bar/venilla_Vit_bar.py` | ViT-B/16 (`ViTForImageClassification`) | SGD 1e-3, momentum 0.9 | 77 | 100 | 256 | val avg | `outputs/bar_logs/venilla_vit_bar_77` | top |
+| `baselines/utkface/venilla_utk.py` | ResNet-50 (hub, IMAGENET1K_V1) | Adam 1e-4 | 42 | 50 | 128 | val WGA (40 groups) | `outputs/utk_logs/utkface_erm_42` | top |
+| `mask_guided/waterbirds/Sam_waterbird.py` | ResNet-50 (IMAGENET1K_V2) | Adam 1e-4 | 77 | 100 | 64 | val WGA | `outputs/water_bird_logs/waterbirds_erm_train_attention_77_3` | main() |
+| `mask_guided/waterbirds/waterbird_sam.py` | ResNet-50 (IMAGENET1K_V2) | Adam 1e-4 | 42 | 100 | 64 | val WGA | `outputs/water_bird_logs/waterbirds_erm_train_attention_42_4` | main() |
+| `mask_guided/waterbirds/sam_vit_water.py` | ViT-B/16 (`ViTModel`) | Adam 1e-4 | 77 | 100 | 128 | val WGA | `outputs/water_bird_logs/waterbirds_erm_train_attention_vit_77_3` | main() |
 | `mask_guided/bar/sam_bar.py` | ResNet-50 (IMAGENET1K_V2) | Adam 1e-4 | 42 | 100 | 256 | val avg | `outputs/bar_logs/erm_logs_with_train_attention_42_3` | top |
-| `mask_guided/bar/sam_Vit_bar.py` | ViT-B/16 (`ViTModel`) | Adam 1e-4 | 42 | 100 | 256 | val avg | `outputs/bar_logs/erm_logs_with_train_attention_42_3` ⚠ same as above | top |
+| `mask_guided/bar/sam_Vit_bar.py` | ViT-B/16 (`ViTModel`) | Adam 1e-4 | 42 | 100 | 256 | val avg | `outputs/bar_logs/erm_logs_with_train_attention_vit_42_3` | top |
 | `mask_guided/utkface/sam_utk.py` | ResNet-50 (hub, IMAGENET1K_V1) | Adam 1e-4 | 25 | 50 | 32 | val WGA (10 groups) | `outputs/utk_logs/utkface_erm_train_attention_25_opt_4.0` | top |
-
-⚠ Several ResNet/ViT pairs write to the **same `log_dir`** and overwrite each other's
-checkpoint and results. Change `log_dir` before running the second script of a pair.
 
 Each run writes to its `log_dir`:
 - `erm_training.log` (baselines for BAR: `trainer_training.log`): per-epoch validation metrics.
@@ -267,17 +264,24 @@ and their file names show.
 (`landbird_land_original_2.png` is a 0-byte file in the working copy. It is git-ignored
 until it is restored.)
 
-## Known issues (left unchanged so the code matches the reported runs)
+## Fixed bugs
 
-- `Sam_waterbird.py` / `sam_vit_water.py`: the mask-visualisation loop
-  `for y, x in zip(boundary_pixels[0], boundary_pixels[1])` overwrites the image `x` and
-  label `y`. `sam_bar.py` already uses `y_coord, x_coord` here. Expect a crash whenever a
-  non-empty mask is visualised, unless `vis_dir` is disabled or the loop variables are renamed.
-- `sam_utk.py` has a comment that says "Use smaller ViT-B model", but the code loads `vit_h`.
+- `Sam_waterbird.py` / `sam_vit_water.py`: the mask-visualisation loop reused the names
+  `x`/`y`, overwriting the training image and label with pixel coordinates. It now uses
+  `x_coord`/`y_coord` (as `sam_bar.py` already did).
+- ResNet and ViT variants no longer write to the same `log_dir` (they used to overwrite
+  each other's `best_model.pth` and logs). ViT runs now have `vit` in their folder name.
+- Dataset file lists are sorted, so UTKFace splits and BAR/UTKFace mask indices are
+  reproducible across machines.
+- Mask generation also runs when the mask folder exists but is empty.
+- Both UTKFace scripts read from `data/UTKFace`.
+
+## Known caveats
+
 - The baselines are not always set up like their mask-guided counterparts. The Waterbirds
   and BAR baselines use resize-only preprocessing (no augmentation), while the mask-guided
   runs use the paired augmentations. The BAR baselines also use SGD (lr 1e-3) instead of Adam.
-  For UTKFace, the two scripts use different seeds, batch sizes, dataset paths and group
+  For UTKFace, the two scripts use different seeds, batch sizes and group
   definitions. Keep this in mind when comparing results.
 
 ## Citation

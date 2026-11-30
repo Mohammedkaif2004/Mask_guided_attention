@@ -102,8 +102,8 @@ class TransformedDataset(Dataset):
                     contours = Image.fromarray(mask_np.astype(np.uint8) * 255).filter(ImageFilter.FIND_EDGES)
                     contours_np = np.array(contours)
                     boundary_pixels = np.where(contours_np > 0)
-                    for y, x in zip(boundary_pixels[0], boundary_pixels[1]):
-                        draw.point((x, y), fill=(255, 0, 0, 255))  # Red boundaries
+                    for y_coord, x_coord in zip(boundary_pixels[0], boundary_pixels[1]):  # don't shadow image x / label y
+                        draw.point((x_coord, y_coord), fill=(255, 0, 0, 255))  # Red boundaries
 
                     # Overlay mask on image
                     x_vis = x.copy().convert('RGBA')
@@ -314,7 +314,7 @@ def main():
     
     # Define paths
     root_dir = 'data'
-    log_dir = 'outputs/waterbirds_erm_train_attention_77_3'
+    log_dir = 'outputs/water_bird_logs/waterbirds_erm_train_attention_vit_77_3'
     masks_base_dir = 'outputs/waterbirds_masks'
     train_mask_dir = os.path.join(masks_base_dir, 'train')
     vis_dir = os.path.join(masks_base_dir, 'train_visualizations')
@@ -325,7 +325,7 @@ def main():
     grouper = CombinatorialGrouper(dataset, ['y', 'background'])
     
     # Precompute masks for training set
-    if not os.path.exists(train_mask_dir):
+    if not (os.path.isdir(train_mask_dir) and any(n.endswith('.png') for n in os.listdir(train_mask_dir))):  # also regenerate if the folder exists but is empty
         print("Precomputing masks for training set using SAM...")
         base_subset = dataset.get_subset("train")
         precompute_masks(base_subset, train_mask_dir, ckpt_path, root_dir)

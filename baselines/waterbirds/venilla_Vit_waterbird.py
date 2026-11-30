@@ -167,7 +167,7 @@ def main():
     
     # Load dataset
     root_dir = 'data'
-    log_dir = 'outputs/waterbirds_erm2_42'
+    log_dir = 'outputs/water_bird_logs/waterbirds_erm2_vit_42'
     dataset = get_dataset(dataset="waterbirds", root_dir=root_dir, download=True)
     train_dataset = TransformedDataset(dataset.get_subset("train"), processor=processor)
     val_dataset = TransformedDataset(dataset.get_subset("val"), processor=processor)

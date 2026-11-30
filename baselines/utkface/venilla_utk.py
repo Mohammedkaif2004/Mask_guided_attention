@@ -13,12 +13,12 @@ import logging
 import re
 
 # Hardcoded variables
-root_dir = 'data/utkface'  # Path to UTKFace dataset
+root_dir = 'data/UTKFace'  # Path to UTKFace dataset
 batch_size = 128
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 epochs = 50  # Fewer epochs due to smaller dataset
 seed = 42
-log_dir = 'outputs/utkface_erm_42'
+log_dir = 'outputs/utk_logs/utkface_erm_42'
 
 def set_seed(seed=42):
     """Set random seeds for reproducibility."""
@@ -50,7 +50,7 @@ class UTKFaceDataset(Dataset):
         self.n_classes = len(self.class_to_idx)  # Gender classification (2 classes)
         
         # Load and parse filenames
-        for filename in os.listdir(root_dir):
+        for filename in sorted(os.listdir(root_dir)):  # sorted: same order (and same masks/splits) on every machine
             if filename.lower().endswith(('.jpg', '.jpeg', '.png')):
                 match = re.match(r'(\d+)_(\d)_(\d)_.*\.jpg', filename)
                 if match:
