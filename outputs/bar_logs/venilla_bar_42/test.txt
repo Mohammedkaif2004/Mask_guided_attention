@@ -1,0 +1,10 @@
+Trainer Best Average:
+Test Class Accuracies:
+  Climbing: Acc = 0.7143, Samples = 49
+  Diving: Acc = 0.3200, Samples = 75
+  Fishing: Acc = 0.6786, Samples = 28
+  Racing: Acc = 0.7458, Samples = 59
+  Throwing: Acc = 0.3750, Samples = 48
+  Pole vaulting: Acc = 0.7647, Samples = 68
+Trainer Best Average: Test Avg Acc = 0.5872, Test Worst-Group Acc = 0.3200
+

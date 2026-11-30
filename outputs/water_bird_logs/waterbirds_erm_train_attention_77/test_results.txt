@@ -1,0 +1,5 @@
+ERM with Train-Only Attention: Avg Acc = 0.9773, Worst-Group Acc = 0.7882
+  landbird, land bg: Acc = 0.9933, Samples = 2255
+  landbird, water bg: Acc = 0.7965, Samples = 2255
+  waterbird, land bg: Acc = 0.7882, Samples = 642
+  waterbird, water bg: Acc = 0.9657, Samples = 642

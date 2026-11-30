@@ -1,0 +1,10 @@
+# Derived from the imports in baselines/ and mask_guided/. Versions are not pinned
+# (the exact versions used for the experiments were not recorded).
+torch
+torchvision>=0.13        # torchvision.models.ResNet50_Weights / weights= API
+numpy
+Pillow
+transformers             # ViT models (google/vit-base-patch16-224)
+wilds                    # Waterbirds dataset, loaders, grouper
+# Segment Anything (official install from the facebookresearch repo)
+segment-anything @ git+https://github.com/facebookresearch/segment-anything.git

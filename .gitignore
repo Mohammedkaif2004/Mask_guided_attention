@@ -1,0 +1,43 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.conda/
+
+# Model weights / checkpoints (SAM checkpoint, trained models)
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+checkpoints/
+
+# Datasets (BAR, WILDS Waterbirds, UTKFace)
+data/
+utk/
+
+# Generated SAM masks and mask visualizations (any location)
+bar_masks/
+waterbirds_masks*/
+utkface_masks/
+outputs/bar_masks/
+outputs/waterbirds_masks*/
+outputs/utkface_masks/
+
+# Training outputs: checkpoints are ignored via *.pth above; small text logs
+# (*.log, test*.txt) inside outputs/ are kept on purpose.
+outputs/**/*.pth
+
+# 0-byte (corrupted / not downloaded from iCloud) figure -- restore it and remove this line
+figures/sam_masks/landbird_land_original_2.png

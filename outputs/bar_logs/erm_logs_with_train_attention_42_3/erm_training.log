@@ -1,0 +1,30 @@
+2025-08-17 18:51:32,230 - INFO - Epoch 1/100: Val Avg Acc = 0.3945, Worst-Group Acc = 0.0000
+2025-08-17 18:51:32,505 - INFO - New best average acc: 0.3945
+2025-08-17 18:51:46,399 - INFO - Epoch 2/100: Val Avg Acc = 0.4404, Worst-Group Acc = 0.0714
+2025-08-17 18:51:46,675 - INFO - New best average acc: 0.4404
+2025-08-17 18:51:58,221 - INFO - Epoch 3/100: Val Avg Acc = 0.5076, Worst-Group Acc = 0.0833
+2025-08-17 18:51:58,437 - INFO - New best average acc: 0.5076
+2025-08-17 18:52:13,357 - INFO - Epoch 4/100: Val Avg Acc = 0.5780, Worst-Group Acc = 0.2381
+2025-08-17 18:52:13,677 - INFO - New best average acc: 0.5780
+2025-08-17 18:52:29,170 - INFO - Epoch 5/100: Val Avg Acc = 0.6453, Worst-Group Acc = 0.4405
+2025-08-17 18:52:29,531 - INFO - New best average acc: 0.6453
+2025-08-17 18:52:39,787 - INFO - Epoch 6/100: Val Avg Acc = 0.6881, Worst-Group Acc = 0.4286
+2025-08-17 18:52:40,101 - INFO - New best average acc: 0.6881
+2025-08-17 18:52:52,818 - INFO - Epoch 7/100: Val Avg Acc = 0.7156, Worst-Group Acc = 0.5179
+2025-08-17 18:52:53,098 - INFO - New best average acc: 0.7156
+2025-08-17 18:53:05,536 - INFO - Epoch 8/100: Val Avg Acc = 0.7431, Worst-Group Acc = 0.5676
+2025-08-17 18:53:05,838 - INFO - New best average acc: 0.7431
+2025-08-17 18:53:18,105 - INFO - Epoch 9/100: Val Avg Acc = 0.7431, Worst-Group Acc = 0.5405
+2025-08-17 18:53:29,355 - INFO - Epoch 10/100: Val Avg Acc = 0.7584, Worst-Group Acc = 0.5405
+2025-08-17 18:53:29,648 - INFO - New best average acc: 0.7584
+2025-08-17 18:53:40,626 - INFO - Epoch 11/100: Val Avg Acc = 0.7645, Worst-Group Acc = 0.5405
+2025-08-17 18:53:40,890 - INFO - New best average acc: 0.7645
+2025-08-17 18:53:51,133 - INFO - Epoch 12/100: Val Avg Acc = 0.7615, Worst-Group Acc = 0.5405
+2025-08-17 18:54:06,300 - INFO - Epoch 13/100: Val Avg Acc = 0.7676, Worst-Group Acc = 0.5946
+2025-08-17 18:54:06,594 - INFO - New best average acc: 0.7676
+2025-08-17 18:54:17,566 - INFO - Epoch 14/100: Val Avg Acc = 0.7615, Worst-Group Acc = 0.5946
+2025-08-17 18:54:28,002 - INFO - Epoch 15/100: Val Avg Acc = 0.7615, Worst-Group Acc = 0.5676
+2025-08-17 18:54:39,172 - INFO - Epoch 16/100: Val Avg Acc = 0.7584, Worst-Group Acc = 0.5676
+2025-08-17 18:54:49,344 - INFO - Epoch 17/100: Val Avg Acc = 0.7554, Worst-Group Acc = 0.5946
+2025-08-17 18:55:00,191 - INFO - Epoch 18/100: Val Avg Acc = 0.7584, Worst-Group Acc = 0.5714
+2025-08-17 18:55:11,258 - INFO - Epoch 19/100: Val Avg Acc = 0.7370, Worst-Group Acc = 0.5238
