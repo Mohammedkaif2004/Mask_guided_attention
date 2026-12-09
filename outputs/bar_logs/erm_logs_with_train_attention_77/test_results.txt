@@ -1,7 +1,0 @@
-ERM with Train-Only Attention: Avg Acc = 0.7920, Worst-Group Acc = 0.4286
-  Climbing: Acc = 0.9149, Samples = 47
-  Diving: Acc = 0.7308, Samples = 78
-  Fishing: Acc = 0.6500, Samples = 20
-  Racing: Acc = 0.9420, Samples = 69
-  Throwing: Acc = 0.4286, Samples = 42
-  Pole vaulting: Acc = 0.8873, Samples = 71

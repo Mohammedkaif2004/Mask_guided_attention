@@ -1,5 +1,0 @@
-ERM: Avg Acc = 0.9734, Worst-Group Acc = 0.6807
-  landbird, land bg: Acc = 0.9925, Samples = 2255
-  landbird, water bg: Acc = 0.8257, Samples = 2255
-  waterbird, land bg: Acc = 0.6807, Samples = 642
-  waterbird, water bg: Acc = 0.9517, Samples = 642

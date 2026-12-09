@@ -31,13 +31,6 @@ utk/
 bar_masks/
 waterbirds_masks*/
 utkface_masks/
-outputs/bar_masks/
-outputs/waterbirds_masks*/
-outputs/utkface_masks/
 
-# Training outputs: checkpoints are ignored via *.pth above; small text logs
-# (*.log, test*.txt) inside outputs/ are kept on purpose.
-outputs/**/*.pth
-
-# 0-byte (corrupted / not downloaded from iCloud) figure -- restore it and remove this line
-figures/sam_masks/landbird_land_original_2.png
+# Training outputs: logs, checkpoints and masks written by the scripts
+outputs/

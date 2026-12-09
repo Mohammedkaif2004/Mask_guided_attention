@@ -1,8 +1,11 @@
-# Mask-Guided Attention: SAM Foreground Masks for Train-Time Attention Pooling (working title)
+# Mask-Guided Weighted Pooling: Neutralizing Background Shortcuts via External Vision Priors
 
-> **⚠️ Unpublished research — private, do not distribute. All rights reserved.**
-> This repository accompanies a paper that is under review / not yet published.
-> Do not share, fork, or reuse the code, figures, or logs without the authors' explicit permission.
+Code for **Mask-Guided Attention (MGA)**.
+
+**Mohammedkaif Mohammedrafiq Kalagond, Niramay M. Patel, Rajeev Ranjan Dwivedi, Akshay Agarwal, Vinod K. Kurmi**
+Indian Institute of Science Education and Research Bhopal (IISERB)
+
+Paper: [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX)
 
 ## Overview
 
@@ -40,6 +43,8 @@ ResNet-50 and a ViT-B/16 backbone.
 
    γ = 3.0 (BAR, `Sam_waterbird.py`, `sam_vit_water.py`) or γ = 4.0 (`waterbird_sam.py`, `sam_utk.py`).
    If every mask in a batch is empty, the model falls back to standard pooling.
+   The paper's default is γ = 1.5 (it also reports γ ∈ {2, 3, 4}); to change γ, edit the
+   `gamma` variable in the model's `forward()`.
 4. **Training-only guidance.** Training uses plain cross-entropy (ERM) with
    Adam (lr 1e-4, weight decay 1e-4) and cosine annealing. At validation/test time the
    model is called with `mask=None`, so it uses standard GAP / CLS pooling and **SAM is
@@ -57,6 +62,7 @@ script below).
 ```
 Mask_guided_attention/
 ├── README.md
+├── LICENSE
 ├── requirements.txt
 ├── .gitignore
 ├── baselines/                       # vanilla ERM (no masks)
@@ -82,11 +88,7 @@ Mask_guided_attention/
 │   ├── attention_maps/  tsne/  training_curves/  sam_masks/
 ├── checkpoints/                     # (git-ignored) put sam_vit_h_4b8939.pth here
 ├── data/                            # (git-ignored) datasets
-└── outputs/                         # run outputs; only small text logs are tracked
-    ├── bar_logs/<run>/              # *.log, test*.txt  (best_*.pth ignored)
-    ├── water_bird_logs/<run>/       # *.log, test_results.txt (best_model.pth ignored)
-    ├── bar_masks/                   # (git-ignored) generated SAM masks for BAR
-    └── waterbirds_masks2/           # (git-ignored) SAM mask visualisations for Waterbirds
+└── outputs/                         # (git-ignored) logs, checkpoints and masks written by the scripts
 ```
 
 There is no shared module, and no script imports another: every script is standalone.
@@ -158,11 +160,7 @@ Cautions:
   if a mask run was interrupted.
 - Masks are indexed by position in the training subset (`<idx>.png`). File lists are
   sorted before the (seeded) shuffle, so the order — and therefore which mask belongs
-  to which image — is the same on every machine. Masks generated before this fix
-  (unsorted `os.listdir`) may not line up; regenerate them.
-- `outputs/bar_masks/train/` already holds masks for the BAR training set (git-ignored).
-  `outputs/waterbirds_masks2/` holds only `train_visualizations/` (its `train/` is empty),
-  and no script points to it.
+  to which image — is the same on every machine.
 
 ### 2. Train the vanilla (ERM) baselines
 
@@ -219,15 +217,9 @@ Mask-guided scripts also write `train/<idx>.png` masks to `masks_base_dir`. `Sam
 augmented training sample to `<masks_base_dir>/train_visualizations/<idx>_vis.png`
 (rewritten every epoch).
 
-The existing logs in `outputs/bar_logs/` and `outputs/water_bird_logs/` come from earlier
-runs. The code at that time wrote under a `CV_project/` prefix (and `water_logs/` instead of
-`water_bird_logs/`). Their checkpoints are kept locally but are not tracked.
-
 ## Figures
 
-None of the scripts in this repository generate the figures below. The plotting /
-visualisation code is not included, so the descriptions only cover what the images
-and their file names show.
+Qualitative results on Waterbirds. The plotting code for these figures is not included.
 
 **Heatmap overlays on Waterbirds samples: vanilla (left) vs. mask-guided "attention" model (right)**
 
@@ -261,21 +253,6 @@ and their file names show.
 | ![](figures/sam_masks/landbird_water_original_3.png) | ![](figures/sam_masks/landbird_water_mask_3.png) |
 | ![](figures/sam_masks/landbird_land_original_6.png) | ![](figures/sam_masks/landbird_land_mask_6.png) |
 
-(`landbird_land_original_2.png` is a 0-byte file in the working copy. It is git-ignored
-until it is restored.)
-
-## Fixed bugs
-
-- `Sam_waterbird.py` / `sam_vit_water.py`: the mask-visualisation loop reused the names
-  `x`/`y`, overwriting the training image and label with pixel coordinates. It now uses
-  `x_coord`/`y_coord` (as `sam_bar.py` already did).
-- ResNet and ViT variants no longer write to the same `log_dir` (they used to overwrite
-  each other's `best_model.pth` and logs). ViT runs now have `vit` in their folder name.
-- Dataset file lists are sorted, so UTKFace splits and BAR/UTKFace mask indices are
-  reproducible across machines.
-- Mask generation also runs when the mask folder exists but is empty.
-- Both UTKFace scripts read from `data/UTKFace`.
-
 ## Known caveats
 
 - The baselines are not always set up like their mask-guided counterparts. The Waterbirds
@@ -286,19 +263,16 @@ until it is restored.)
 
 ## Citation
 
-The paper is currently **under review / unpublished**. Citation information will be added
-after publication. Until then, please do not cite or distribute this work.
-
 ```bibtex
-@unpublished{mask_guided_attention,
-  title  = {TBD},
-  author = {TBD},
-  note   = {Under review},
-  year   = {TBD}
+@article{kalagond2026maskguided,
+  title   = {Mask-Guided Weighted Pooling: Neutralizing Background Shortcuts via External Vision Priors},
+  author  = {Kalagond, Mohammedkaif Mohammedrafiq and Patel, Niramay M. and Dwivedi, Rajeev Ranjan and Agarwal, Akshay and Kurmi, Vinod K.},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
 }
 ```
 
 ## License
 
-All rights reserved. No license is granted to use, copy, modify, or distribute this code
-or its accompanying materials.
+MIT License (see `LICENSE`). Waterbirds, BAR, UTKFace and the SAM checkpoint are distributed
+under their own licenses.
