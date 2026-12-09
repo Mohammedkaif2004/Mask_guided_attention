@@ -3,6 +3,7 @@
 torch
 torchvision>=0.13        # torchvision.models.ResNet50_Weights / weights= API
 numpy
+scipy                    # largest connected component (Grad-CAM masks)
 Pillow
 transformers             # ViT models (google/vit-base-patch16-224)
 wilds                    # Waterbirds dataset, loaders, grouper

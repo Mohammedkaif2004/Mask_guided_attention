@@ -30,6 +30,8 @@ ResNet-50 and a ViT-B/16 backbone.
    (`vit_h`, default settings) runs once, and the **largest mask by area** is kept as the
    foreground mask. It is saved as `<masks_dir>/train/<idx>.png`, where `idx` is the
    image's position in the training subset. Validation/test images never get masks.
+   **Grad-CAM alternative:** `gradcam/generate_gradcam_masks.py` builds the masks from
+   Grad-CAM of a frozen ImageNet ResNet-50 instead (see "Grad-CAM masks" below).
 2. **Paired augmentation.** During training, the image and its mask get the same
    random rotation (±15°), horizontal flip, resize to 256 and random 224 crop. Colour
    jitter (brightness/contrast/saturation 0.8–1.2) is applied to the image only.
@@ -84,6 +86,8 @@ Mask_guided_attention/
 │   │   └── sam_Vit_bar.py           # ViT-B/16, γ=3
 │   └── utkface/
 │       └── sam_utk.py               # ResNet-50, γ=4, + fairness metrics
+├── gradcam/
+│   └── generate_gradcam_masks.py    # Grad-CAM mask source (alternative to SAM)
 ├── figures/                         # result figures (see "Figures")
 │   ├── attention_maps/  tsne/  training_curves/  sam_masks/
 ├── checkpoints/                     # (git-ignored) put sam_vit_h_4b8939.pth here
@@ -161,6 +165,30 @@ Cautions:
 - Masks are indexed by position in the training subset (`<idx>.png`). File lists are
   sorted before the (seeded) shuffle, so the order — and therefore which mask belongs
   to which image — is the same on every machine.
+
+### Grad-CAM masks (alternative mask source)
+
+`gradcam/generate_gradcam_masks.py` produces the Grad-CAM masks used in the paper.
+For each training image it:
+
+1. computes Grad-CAM on `layer4` of a frozen ImageNet-pretrained ResNet-50, for the top-1
+   ImageNet class;
+2. min–max normalizes the heatmap to [0, 1] and thresholds it at τ_GC = 0.5;
+3. keeps the largest connected component.
+
+The masks are saved in the same format and order as the SAM masks
+(`<out-dir>/train/<idx>.png`), so the mask-guided scripts can use them unchanged:
+
+```bash
+python gradcam/generate_gradcam_masks.py --dataset waterbirds   # -> outputs/waterbirds_masks_gradcam
+python gradcam/generate_gradcam_masks.py --dataset bar          # -> outputs/bar_masks_gradcam
+python gradcam/generate_gradcam_masks.py --dataset utkface --seed 25   # -> outputs/utkface_masks_gradcam
+```
+
+Then set `masks_base_dir` in the mask-guided script to that folder (for example
+`masks_base_dir = 'outputs/waterbirds_masks_gradcam'`) and run it as usual. Because the
+folder already contains masks, the script skips SAM. For UTKFace, `--seed` must equal
+the `seed` of `sam_utk.py`, because the training split depends on it.
 
 ### 2. Train the vanilla (ERM) baselines
 
